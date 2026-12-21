@@ -1,141 +1,931 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>餐廳大亨</title>
-<style>
-body{margin:0;background:#fff3df;font-family:Arial,"Microsoft JhengHei";color:#493326;text-align:center}
-header{background:#a95632;color:white;padding:20px}
-main{max-width:850px;margin:auto;padding:15px}
-.panel{background:white;padding:18px;margin:15px 0;border-radius:18px;box-shadow:0 3px 10px #0001}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:#fff0d5;padding:15px;border-radius:12px}
-button{background:#bd683d;color:white;border:0;border-radius:10px;padding:12px;margin:5px;cursor:pointer;font-size:15px}
-button:disabled{background:#aaa}
-.big{font-size:60px}
-.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.food{background:#fff5e8;padding:12px;border-radius:12px}
-#message{color:#b34c24;font-weight:bold}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đấu Tăng Neon 2 Người</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700;800&family=Inter:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-arena: #06070f;
+      --p1-cyan: #00f0ff;
+      --p2-magenta: #ff2e93;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-arena);
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(0, 240, 255, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 82% 80%, rgba(255, 46, 147, 0.08) 0%, transparent 42%);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-arcade {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+
+    .neon-panel {
+      background: rgba(10, 14, 28, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: #141a30;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 2px 0 #070a14;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .btn-action {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-action:hover {
+      filter: brightness(1.08);
+    }
+    .btn-action:active {
+      transform: scale(0.96);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background-color: #090c18;
+      box-shadow: 0 0 36px rgba(0, 240, 255, 0.12), 0 0 36px rgba(255, 46, 147, 0.12);
+    }
+
+    @keyframes pulsePop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .pulse-pop {
+      animation: pulsePop 1.4s infinite ease-in-out;
+    }
+  </style>
 </head>
-<body>
-<header>
-<h1>🍜 餐廳大亨</h1>
-<p>從小吃店開始，打造美食帝國！</p>
-</header>
-<main>
-<div class="panel">
-<h2>📊 我的餐廳</h2>
-<div class="stats">
-<div class="stat">💰 金錢<h2 id="money">1000</h2></div>
-<div class="stat">⭐ 評價<h2 id="star">1.0</h2></div>
-<div class="stat">👥 顧客<h2 id="customers">0</h2></div>
-</div>
-<h3>🏪 餐廳等級：<span id="level">1</span></h3>
-<div class="big" id="restaurant">🏠</div>
-<p id="message">歡迎開店！準備迎接第一位客人！</p>
-<button onclick="openShop()">🚪 開始營業</button>
-</div>
+<body class="flex flex-col">
 
-<div class="panel">
-<h2>🧑‍🍳 顧客訂單</h2>
-<div id="customer">目前沒有客人</div>
-<div id="order">等待顧客進店...</div>
-<button onclick="serve()">🍳 製作餐點並送餐</button>
-</div>
+  <!-- TOP HUD -->
+  <header class="w-full px-4 py-2.5 flex items-center justify-between gap-3 z-20 shrink-0">
+    <!-- P1 Info -->
+    <div class="neon-panel rounded-2xl px-3.5 py-2 flex items-center gap-3 border border-cyan-400/40 min-w-[210px]">
+      <div class="w-10 h-10 rounded-xl bg-[#00f0ff]/15 border border-[#00f0ff]/60 flex items-center justify-center font-arcade font-extrabold text-2xl text-[#00f0ff] shadow-[0_0_12px_rgba(0,240,255,0.4)]" id="p1Score">
+        0
+      </div>
+      <div>
+        <div class="font-arcade text-xs font-bold tracking-wider text-[#00f0ff] uppercase flex items-center gap-1.5">
+          <span>P1 • Xanh Cyan</span>
+          <span id="p1Ammo" class="inline-flex gap-1 ml-1"></span>
+        </div>
+        <div class="flex items-center gap-1 mt-1 text-[10px] text-slate-300">
+          <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
+          <span class="mx-0.5 text-slate-500">•</span>
+          <span class="keycap">Space</span>/<span class="keycap">F</span>
+        </div>
+      </div>
+    </div>
 
-<div class="panel">
-<h2>🍜 餐廳菜單</h2>
-<div class="menu" id="foods"></div>
-</div>
+    <!-- Center Title & Controls -->
+    <div class="flex items-center gap-2">
+      <div class="hidden md:flex flex-col items-center px-3">
+        <div class="font-arcade text-sm font-extrabold tracking-widest uppercase text-slate-100">
+          <span class="text-[#00f0ff]">Đấu Tăng</span> <span class="text-[#ff2e93]">Neon</span>
+        </div>
+        <div class="text-[11px] font-semibold text-amber-300 tracking-wide">
+          Chạm 5 điểm thắng
+        </div>
+      </div>
 
-<div class="panel">
-<h2>⬆️ 餐廳升級</h2>
-<button onclick="upgrade()">🏪 擴大餐廳（500元）</button>
-<button onclick="hire()">👨‍🍳 僱用廚師（300元）</button>
-<button onclick="decorate()">✨ 裝潢餐廳（200元）</button>
-<p id="staff">員工：1人</p>
-</div>
+      <button id="soundToggleBtn" type="button" title="Bật/Tắt âm thanh"
+        class="btn-action neon-panel w-10 h-10 rounded-xl flex items-center justify-center text-lg cursor-pointer hover:border-cyan-400/60">
+        <span id="soundIcon">🔊</span>
+      </button>
 
-<div class="panel">
-<h2>📈 經營紀錄</h2>
-<p>完成訂單：<span id="done">0</span></p>
-<p>累計營業額：<span id="sales">0</span> 元</p>
-<p>每日營運成本：<span id="cost">0</span> 元</p>
-</div>
-</main>
+      <button id="restartBtn" type="button" title="Chơi lại từ đầu"
+        class="btn-action neon-panel h-10 px-3.5 rounded-xl font-arcade text-xs font-bold uppercase tracking-wider text-slate-100 cursor-pointer hover:border-pink-400/60">
+        ↻ Chơi lại
+      </button>
+    </div>
 
-<script>
-let money=1000,star=1,customers=0,level=1;
-let done=0,sales=0,staff=1,decoration=0;
-let current=null,open=false;
+    <!-- P2 Info -->
+    <div class="neon-panel rounded-2xl px-3.5 py-2 flex items-center justify-end gap-3 border border-pink-400/40 min-w-[210px] text-right">
+      <div>
+        <div class="font-arcade text-xs font-bold tracking-wider text-[#ff2e93] uppercase flex items-center justify-end gap-1.5">
+          <span id="p2Ammo" class="inline-flex gap-1 mr-1"></span>
+          <span>P2 • Hồng Neon</span>
+        </div>
+        <div class="flex items-center justify-end gap-1 mt-1 text-[10px] text-slate-300">
+          <span class="keycap">↑</span><span class="keycap">←</span><span class="keycap">↓</span><span class="keycap">→</span>
+          <span class="mx-0.5 text-slate-500">•</span>
+          <span class="keycap">Enter</span>/<span class="keycap">/</span>
+        </div>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-[#ff2e93]/15 border border-[#ff2e93]/60 flex items-center justify-center font-arcade font-extrabold text-2xl text-[#ff2e93] shadow-[0_0_12px_rgba(255,46,147,0.4)]" id="p2Score">
+        0
+      </div>
+    </div>
+  </header>
 
-let dishes=[
-{name:"滷肉飯",price:60,emoji:"🍚"},
-{name:"雞腿飯",price:100,emoji:"🍗"},
-{name:"牛肉麵",price:120,emoji:"🍜"},
-{name:"珍珠奶茶",price:50,emoji:"🧋"},
-{name:"水餃",price:80,emoji:"🥟"},
-{name:"排骨飯",price:110,emoji:"🍱"}
-];
+  <!-- ARENA WRAPPER -->
+  <main id="arenaWrapper" class="flex-1 w-full flex items-center justify-center px-4 pb-3 overflow-hidden relative">
+    <div id="canvasContainer" class="w-full h-full flex items-center justify-center">
+      <canvas id="gameCanvas" tabindex="0"></canvas>
+    </div>
 
-function render(){
-document.getElementById('money').innerText=money;
-document.getElementById('star').innerText=star.toFixed(1);
-document.getElementById('customers').innerText=customers;
-document.getElementById('level').innerText=level;
-document.getElementById('done').innerText=done;
-document.getElementById('sales').innerText=sales;
-document.getElementById('staff').innerText='員工：'+staff+'人';
-document.getElementById('cost').innerText=staff*20;
-document.getElementById('restaurant').innerText=level>=5?'🏬':level>=3?'🏪':'🏠';
-document.getElementById('foods').innerHTML=dishes.map(d=>
-`<div class="food"><div style="font-size:35px">${d.emoji}</div>
-<b>${d.name}</b><p>${d.price} 元</p></div>`).join('');
-}
-function msg(t){document.getElementById('message').innerText=t}
-function openShop(){
-if(open)return msg('餐廳已經營業中！');
-open=true;
-current=dishes[Math.floor(Math.random()*dishes.length)];
-document.getElementById('customer').innerText='🧑‍🦰 有顧客進店了！';
-document.getElementById('order').innerText='顧客想吃：'+current.emoji+' '+current.name;
-msg('請趕快準備餐點！');
-}
-function serve(){
-if(!open||!current)return msg('目前沒有訂單！');
-let earning=current.price;
-let bonus=staff*5;
-money+=earning+bonus;
-sales+=earning;
-customers++;
-done++;
-star=Math.min(5,star+0.1);
-current=null;open=false;
-document.getElementById('customer').innerText='😋 顧客吃得很滿意！';
-document.getElementById('order').innerText='訂單完成！獲得 '+earning+' 元';
-msg('太棒了！成功完成訂單！');
-render();
-}
-function upgrade(){
-if(money<500)return msg('金錢不足！');
-money-=500;level++;star=Math.min(5,star+0.2);
-msg('🎉 餐廳升級成功！');
-render();
-}
-function hire(){
-if(money<300)return msg('金錢不足！');
-money-=300;staff++;msg('成功僱用一位廚師！');
-render();
-}
-function decorate(){
-if(money<200)return msg('金錢不足！');
-money-=200;decoration++;star=Math.min(5,star+0.3);
-msg('✨ 餐廳變得更漂亮了！');
-render();
-}
-render();
-</script>
+    <!-- Round Over Banner -->
+    <div id="roundBanner" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-20">
+      <div class="neon-panel px-8 py-4 rounded-2xl border-2 text-center shadow-2xl" id="roundBannerBox">
+        <div id="roundBannerText" class="font-arcade text-2xl sm:text-3xl font-extrabold uppercase tracking-wider">
+          P1 GHI ĐIỂM!
+        </div>
+        <div class="text-xs text-slate-300 mt-1">Chuẩn bị vòng tiếp theo...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- START OVERLAY -->
+  <div id="startOverlay" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#06070f]/82 backdrop-blur-md">
+    <div class="neon-panel rounded-3xl p-7 max-w-lg w-full text-center border border-slate-700/80">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-cyan-400/35 text-[11px] font-arcade font-bold tracking-widest text-cyan-300 uppercase mb-4">
+        <span class="w-2 h-2 rounded-full bg-[#00f0ff] shadow-[0_0_8px_#00f0ff]"></span>
+        2-Player Tank Duel Maze
+        <span class="w-2 h-2 rounded-full bg-[#ff2e93] shadow-[0_0_8px_#ff2e93]"></span>
+      </div>
+
+      <h1 class="font-arcade text-4xl font-extrabold uppercase tracking-wide mb-2 leading-tight">
+        <span class="text-[#00f0ff] drop-shadow-[0_0_14px_rgba(0,240,255,0.65)]">Đấu Tăng</span>
+        <span class="text-[#ff2e93] drop-shadow-[0_0_14px_rgba(255,46,147,0.65)]">Neon 2 Người</span>
+      </h1>
+
+      <p class="text-sm text-slate-300 mb-6 leading-relaxed">
+        Đạn có thể <strong class="text-amber-300">nảy tường tối đa 4 lần</strong>. Tính góc bật tường thông minh để hạ gục đối thủ! Ai chạm <strong class="text-amber-300">5 điểm</strong> trước sẽ chiến thắng.
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mb-6 text-left">
+        <div class="bg-[#00f0ff]/10 border border-[#00f0ff]/35 rounded-2xl p-3.5">
+          <div class="font-arcade font-bold text-[#00f0ff] text-xs uppercase mb-1.5">P1 • Xanh Cyan</div>
+          <div class="text-xs text-slate-300 mb-1.5">Di chuyển / Xoay:</div>
+          <div class="flex gap-1 mb-2">
+            <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
+          </div>
+          <div class="text-xs text-slate-300 mb-1">Bắn đạn:</div>
+          <div class="flex gap-1"><span class="keycap">Space</span> hoặc <span class="keycap">F</span></div>
+        </div>
+
+        <div class="bg-[#ff2e93]/10 border border-[#ff2e93]/35 rounded-2xl p-3.5">
+          <div class="font-arcade font-bold text-[#ff2e93] text-xs uppercase mb-1.5">P2 • Hồng Neon</div>
+          <div class="text-xs text-slate-300 mb-1.5">Di chuyển / Xoay:</div>
+          <div class="flex gap-1 mb-2">
+            <span class="keycap">↑</span><span class="keycap">←</span><span class="keycap">↓</span><span class="keycap">→</span>
+          </div>
+          <div class="text-xs text-slate-300 mb-1">Bắn đạn:</div>
+          <div class="flex gap-1"><span class="keycap">Enter</span> hoặc <span class="keycap">/</span></div>
+        </div>
+      </div>
+
+      <button id="startBtn" type="button"
+        class="btn-action w-full py-3.5 rounded-2xl font-arcade font-extrabold text-lg uppercase tracking-wider text-white cursor-pointer"
+        style="background: linear-gradient(90deg, #00f0ff 0%, #6366f1 50%, #ff2e93 100%); box-shadow: 0 0 26px rgba(0,240,255,0.35), 0 0 26px rgba(255,46,147,0.35);">
+        BẮT ĐẦU CHƠI
+      </button>
+    </div>
+  </div>
+
+  <!-- VICTORY OVERLAY -->
+  <div id="victoryOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#06070f]/82 backdrop-blur-md">
+    <div class="neon-panel rounded-3xl p-8 max-w-sm w-full text-center border border-slate-600/70">
+      <div class="text-5xl mb-2 pulse-pop">🏆</div>
+      <div class="font-arcade text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">
+        Kết thúc trận đấu
+      </div>
+      <h2 id="winnerTitle" class="font-arcade text-3xl font-extrabold uppercase tracking-wide mb-2">
+        P1 Chiến Thắng!
+      </h2>
+      <div id="winnerScore" class="font-arcade text-2xl font-bold text-slate-100 mb-6 tracking-widest">
+        5 - 2
+      </div>
+      <button id="playAgainBtn" type="button"
+        class="btn-action w-full py-3.5 rounded-2xl font-arcade font-extrabold text-base uppercase tracking-wider text-white cursor-pointer"
+        style="background: linear-gradient(90deg, #00f0ff 0%, #6366f1 50%, #ff2e93 100%);">
+        Chơi lại
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================
+     *  ĐẤU TĂNG NEON 2 NGƯỜI (2-Player Tank Duel Maze)
+     *  Logical Arena: 1000 x 620 (scales crisply to any desktop)
+     * =========================================================
+     */
+
+    const WORLD_W = 1000;
+    const WORLD_H = 620;
+    const WALL_THICK = 14;
+    const WIN_SCORE = 5;
+    const MAX_BULLETS = 4;
+    const MAX_BOUNCES = 4;
+
+    const P1_COLOR = '#00f0ff';
+    const P2_COLOR = '#ff2e93';
+
+    // DOM Elements
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvasContainer');
+
+    const startOverlay = document.getElementById('startOverlay');
+    const victoryOverlay = document.getElementById('victoryOverlay');
+    const roundBanner = document.getElementById('roundBanner');
+    const roundBannerBox = document.getElementById('roundBannerBox');
+    const roundBannerText = document.getElementById('roundBannerText');
+
+    const startBtn = document.getElementById('startBtn');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = document.getElementById('soundIcon');
+
+    const p1ScoreEl = document.getElementById('p1Score');
+    const p2ScoreEl = document.getElementById('p2Score');
+    const p1AmmoEl = document.getElementById('p1Ammo');
+    const p2AmmoEl = document.getElementById('p2Ammo');
+    const winnerTitleEl = document.getElementById('winnerTitle');
+    const winnerScoreEl = document.getElementById('winnerScore');
+
+    // Game State
+    let gameState = 'MENU'; // 'MENU' | 'PLAYING' | 'ROUND_OVER' | 'GAME_OVER'
+    let soundEnabled = true;
+    let audioCtx = null;
+    let screenShake = 0;
+    let roundTimer = 0;
+    let lastTime = 0;
+
+    const scores = [0, 0];
+    let bullets = [];
+    let particles = [];
+    const keys = new Set();
+
+    // Fixed symmetrical maze walls (outer border + interior blocks)
+    // Carefully placed so spawn points (110, 310) and (890, 310) are wide open
+    const walls = [
+      // Outer boundaries
+      { x: 0, y: 0, w: WORLD_W, h: WALL_THICK },
+      { x: 0, y: WORLD_H - WALL_THICK, w: WORLD_W, h: WALL_THICK },
+      { x: 0, y: 0, w: WALL_THICK, h: WORLD_H },
+      { x: WORLD_W - WALL_THICK, y: 0, w: WALL_THICK, h: WORLD_H },
+
+      // Center vertical pillar (split with gap in middle for thrilling duels)
+      { x: 493, y: 120, w: 14, h: 130 },
+      { x: 493, y: 370, w: 14, h: 130 },
+
+      // Left & Right symmetric vertical shields (protect spawn initially)
+      { x: 220, y: 190, w: 14, h: 240 },
+      { x: 766, y: 190, w: 14, h: 240 },
+
+      // Top & Bottom symmetric horizontal walls
+      { x: 110, y: 95, w: 170, h: 14 },
+      { x: 720, y: 95, w: 170, h: 14 },
+      { x: 110, y: 511, w: 170, h: 14 },
+      { x: 720, y: 511, w: 170, h: 14 },
+
+      // Inner symmetric horizontal baffles
+      { x: 340, y: 200, w: 95, h: 14 },
+      { x: 565, y: 200, w: 95, h: 14 },
+      { x: 340, y: 406, w: 95, h: 14 },
+      { x: 565, y: 406, w: 95, h: 14 }
+    ];
+
+    // Tank factory
+    function createTank(id, x, y, angle, color) {
+      return {
+        id,
+        x,
+        y,
+        angle,
+        color,
+        radius: 19,
+        speed: 205,
+        rotSpeed: 3.1,
+        alive: true,
+        cooldown: 0,
+        reloadTimer: 0,
+        ammo: MAX_BULLETS
+      };
+    }
+
+    let tanks = [
+      createTank(0, 110, WORLD_H / 2, 0, P1_COLOR),
+      createTank(1, WORLD_W - 110, WORLD_H / 2, Math.PI, P2_COLOR)
+    ];
+
+    // =========================================================
+    //  Safe Web Audio API Synthesizer (Never blocks game start)
+    // =========================================================
+    function initAudioSafely() {
+      try {
+        if (!audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) audioCtx = new AudioCtx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (err) {
+        // Ignore audio errors gracefully
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'shoot') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'bounce') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.05);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'explode') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(32, now + 0.42);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        } else if (type === 'win') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + i * 0.1);
+            g.gain.setValueAtTime(0.16, now + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + i * 0.1);
+            o.stop(now + i * 0.1 + 0.36);
+          });
+        }
+      } catch (err) {}
+    }
+
+    // =========================================================
+    //  Responsive Canvas Scaling
+    // =========================================================
+    function resizeCanvas() {
+      const cw = container.clientWidth;
+      const ch = container.clientHeight;
+      const aspect = WORLD_W / WORLD_H;
+
+      let displayW = cw;
+      let displayH = cw / aspect;
+      if (displayH > ch) {
+        displayH = ch;
+        displayW = ch * aspect;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.style.width = `${Math.floor(displayW)}px`;
+      canvas.style.height = `${Math.floor(displayH)}px`;
+      canvas.width = Math.floor(WORLD_W * dpr);
+      canvas.height = Math.floor(WORLD_H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // =========================================================
+    //  Rock-Solid Keyboard Handling (No extra focus needed)
+    // =========================================================
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
+      initAudioSafely();
+
+      // Only trigger shoot on fresh press (not key repeat)
+      if (!keys.has(e.code) && gameState === 'PLAYING') {
+        if (e.code === 'Space' || e.code === 'KeyF') {
+          fireBullet(tanks[0]);
+        } else if (e.code === 'Enter' || e.code === 'Slash') {
+          fireBullet(tanks[1]);
+        }
+      }
+      keys.add(e.code);
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys.delete(e.code);
+    });
+
+    window.addEventListener('blur', () => {
+      keys.clear();
+    });
+
+    // =========================================================
+    //  HUD & Game Flow Controls
+    // =========================================================
+    function updateHUD() {
+      p1ScoreEl.textContent = scores[0];
+      p2ScoreEl.textContent = scores[1];
+
+      p1AmmoEl.innerHTML = '';
+      for (let i = 0; i < MAX_BULLETS; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'w-2 h-2 rounded-full inline-block';
+        dot.style.background = i < tanks[0].ammo ? P1_COLOR : 'rgba(255,255,255,0.18)';
+        dot.style.boxShadow = i < tanks[0].ammo ? `0 0 6px ${P1_COLOR}` : 'none';
+        p1AmmoEl.appendChild(dot);
+      }
+
+      p2AmmoEl.innerHTML = '';
+      for (let i = 0; i < MAX_BULLETS; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'w-2 h-2 rounded-full inline-block';
+        dot.style.background = i < tanks[1].ammo ? P2_COLOR : 'rgba(255,255,255,0.18)';
+        dot.style.boxShadow = i < tanks[1].ammo ? `0 0 6px ${P2_COLOR}` : 'none';
+        p2AmmoEl.appendChild(dot);
+      }
+    }
+
+    function resetRound() {
+      bullets = [];
+      tanks = [
+        createTank(0, 110, WORLD_H / 2, 0, P1_COLOR),
+        createTank(1, WORLD_W - 110, WORLD_H / 2, Math.PI, P2_COLOR)
+      ];
+      roundBanner.classList.add('hidden');
+      updateHUD();
+    }
+
+    function startNewMatch() {
+      initAudioSafely();
+      scores[0] = 0;
+      scores[1] = 0;
+      particles = [];
+      keys.clear();
+      resetRound();
+      gameState = 'PLAYING';
+      startOverlay.classList.add('hidden');
+      victoryOverlay.classList.add('hidden');
+      lastTime = performance.now();
+    }
+
+    startBtn.addEventListener('click', startNewMatch);
+    playAgainBtn.addEventListener('click', startNewMatch);
+    restartBtn.addEventListener('click', startNewMatch);
+
+    soundToggleBtn.addEventListener('click', () => {
+      initAudioSafely();
+      soundEnabled = !soundEnabled;
+      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    // =========================================================
+    //  Particles & Effects
+    // =========================================================
+    function spawnParticles(x, y, color, count, speed, life = 0.45) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (0.2 + Math.random() * 0.8) * speed;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: life * (0.6 + Math.random() * 0.6),
+          maxLife: life * 1.2,
+          size: 2 + Math.random() * 4,
+          color
+        });
+      }
+    }
+
+    // =========================================================
+    //  Shooting & Collision Helpers
+    // =========================================================
+    function fireBullet(tank) {
+      if (!tank.alive || tank.cooldown > 0) return;
+      const activeOwned = bullets.filter(b => b.owner === tank.id).length;
+      if (activeOwned >= MAX_BULLETS || tank.ammo <= 0) return;
+
+      const barrelLen = tank.radius + 11;
+      const bx = tank.x + Math.cos(tank.angle) * barrelLen;
+      const by = tank.y + Math.sin(tank.angle) * barrelLen;
+      const speed = 440;
+
+      bullets.push({
+        owner: tank.id,
+        color: tank.color,
+        x: bx,
+        y: by,
+        vx: Math.cos(tank.angle) * speed,
+        vy: Math.sin(tank.angle) * speed,
+        r: 5,
+        bounces: 0,
+        trail: [],
+        age: 0
+      });
+
+      tank.ammo--;
+      tank.cooldown = 0.16;
+      playSound('shoot');
+      spawnParticles(bx, by, tank.color, 6, 120, 0.2);
+      updateHUD();
+    }
+
+    // Circle vs AABB collision resolution
+    function resolveCircleWall(cx, cy, r, wall) {
+      const closestX = Math.max(wall.x, Math.min(cx, wall.x + wall.w));
+      const closestY = Math.max(wall.y, Math.min(cy, wall.y + wall.h));
+      const dx = cx - closestX;
+      const dy = cy - closestY;
+      const distSq = dx * dx + dy * dy;
+
+      if (distSq < r * r) {
+        const dist = Math.sqrt(distSq);
+        if (dist > 0.0001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          return { hit: true, nx, ny, overlap: r - dist };
+        }
+        return { hit: true, nx: 0, ny: -1, overlap: r };
+      }
+      return { hit: false };
+    }
+
+    // =========================================================
+    //  Main Update Loop
+    // =========================================================
+    function update(dt) {
+      if (screenShake > 0) {
+        screenShake = Math.max(0, screenShake - dt * 36);
+      }
+
+      // Update particles always
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.93;
+        p.vy *= 0.93;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      if (gameState === 'ROUND_OVER') {
+        roundTimer -= dt;
+        if (roundTimer <= 0) {
+          resetRound();
+          gameState = 'PLAYING';
+        }
+        return;
+      }
+
+      if (gameState !== 'PLAYING') return;
+
+      // Update tanks
+      const controls = [
+        { fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD' },
+        { fwd: 'ArrowUp', back: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }
+      ];
+
+      tanks.forEach((tank, i) => {
+        if (!tank.alive) return;
+        const c = controls[i];
+
+        if (tank.cooldown > 0) tank.cooldown -= dt;
+
+        // Ammo reload
+        const activeOwned = bullets.filter(b => b.owner === tank.id).length;
+        if (tank.ammo < MAX_BULLETS && activeOwned < MAX_BULLETS) {
+          tank.reloadTimer += dt;
+          if (tank.reloadTimer >= 0.7) {
+            tank.ammo++;
+            tank.reloadTimer = 0;
+            updateHUD();
+          }
+        } else {
+          tank.reloadTimer = 0;
+        }
+
+        // Rotate
+        if (keys.has(c.left)) tank.angle -= tank.rotSpeed * dt;
+        if (keys.has(c.right)) tank.angle += tank.rotSpeed * dt;
+
+        // Move
+        let moveDir = 0;
+        if (keys.has(c.fwd)) moveDir += 1;
+        if (keys.has(c.back)) moveDir -= 0.78;
+
+        if (moveDir !== 0) {
+          tank.x += Math.cos(tank.angle) * tank.speed * moveDir * dt;
+          tank.y += Math.sin(tank.angle) * tank.speed * moveDir * dt;
+        }
+
+        // Resolve wall collisions for tank
+        for (const w of walls) {
+          const res = resolveCircleWall(tank.x, tank.y, tank.radius, w);
+          if (res.hit) {
+            tank.x += res.nx * res.overlap;
+            tank.y += res.ny * res.overlap;
+          }
+        }
+      });
+
+      // Keep tanks from overlapping each other
+      if (tanks[0].alive && tanks[1].alive) {
+        const dx = tanks[1].x - tanks[0].x;
+        const dy = tanks[1].y - tanks[0].y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = tanks[0].radius + tanks[1].radius;
+        if (dist < minDist && dist > 0.001) {
+          const overlap = (minDist - dist) / 2;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          tanks[0].x -= nx * overlap;
+          tanks[0].y -= ny * overlap;
+          tanks[1].x += nx * overlap;
+          tanks[1].y += ny * overlap;
+        }
+      }
+
+      // Update bullets (sub-stepped for crisp wall bounces)
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.age += dt;
+        let removed = false;
+
+        const steps = 2;
+        const subDt = dt / steps;
+
+        for (let s = 0; s < steps; s++) {
+          b.x += b.vx * subDt;
+          b.y += b.vy * subDt;
+
+          // Wall bounce
+          for (const w of walls) {
+            const res = resolveCircleWall(b.x, b.y, b.r, w);
+            if (res.hit) {
+              b.x += res.nx * (res.overlap + 0.5);
+              b.y += res.ny * (res.overlap + 0.5);
+
+              // Reflect velocity vector
+              const dot = b.vx * res.nx + b.vy * res.ny;
+              b.vx = b.vx - 2 * dot * res.nx;
+              b.vy = b.vy - 2 * dot * res.ny;
+              b.bounces++;
+
+              spawnParticles(b.x, b.y, b.color, 7, 150, 0.22);
+              playSound('bounce');
+
+              if (b.bounces > MAX_BOUNCES) {
+                removed = true;
+                break;
+              }
+            }
+          }
+          if (removed) break;
+
+          // Hit detection against tanks
+          for (const tank of tanks) {
+            if (!tank.alive) continue;
+            // Brief grace period so shooter doesn't self-hit on spawn muzzle
+            if (b.owner === tank.id && b.age < 0.2 && b.bounces === 0) continue;
+
+            const dist = Math.hypot(b.x - tank.x, b.y - tank.y);
+            if (dist < tank.radius + b.r) {
+              handleTankHit(tank);
+              removed = true;
+              break;
+            }
+          }
+          if (removed) break;
+        }
+
+        if (removed) {
+          bullets.splice(i, 1);
+          updateHUD();
+        } else {
+          b.trail.unshift({ x: b.x, y: b.y });
+          if (b.trail.length > 10) b.trail.pop();
+        }
+      }
+    }
+
+    function handleTankHit(victim) {
+      victim.alive = false;
+      const scorerId = victim.id === 0 ? 1 : 0;
+      const scorerColor = scorerId === 0 ? P1_COLOR : P2_COLOR;
+      scores[scorerId]++;
+      updateHUD();
+
+      screenShake = 18;
+      playSound('explode');
+      spawnParticles(victim.x, victim.y, victim.color, 44, 340, 0.65);
+      spawnParticles(victim.x, victim.y, '#ffffff', 16, 220, 0.45);
+
+      if (scores[scorerId] >= WIN_SCORE) {
+        gameState = 'GAME_OVER';
+        playSound('win');
+        winnerTitleEl.textContent = scorerId === 0 ? 'P1 Xanh Chiến Thắng!' : 'P2 Hồng Chiến Thắng!';
+        winnerTitleEl.style.color = scorerColor;
+        winnerTitleEl.style.textShadow = `0 0 18px ${scorerColor}`;
+        winnerScoreEl.textContent = `${scores[0]}  -  ${scores[1]}`;
+        victoryOverlay.classList.remove('hidden');
+      } else {
+        gameState = 'ROUND_OVER';
+        roundTimer = 1.4;
+        roundBannerText.textContent = scorerId === 0 ? 'P1 GHI ĐIỂM! +1' : 'P2 GHI ĐIỂM! +1';
+        roundBannerText.style.color = scorerColor;
+        roundBannerBox.style.borderColor = scorerColor;
+        roundBanner.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================
+    //  Rendering
+    // =========================================================
+    function render() {
+      ctx.save();
+      ctx.fillStyle = '#090c18';
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      if (screenShake > 0) {
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+      }
+
+      // Crisp neon grid floor
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= WORLD_W; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
+      }
+      for (let y = 0; y <= WORLD_H; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
+      }
+
+      // Glowing maze walls
+      ctx.save();
+      ctx.fillStyle = '#141c33';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = '#00f0ff';
+      ctx.shadowBlur = 10;
+      for (const w of walls) {
+        ctx.fillRect(w.x, w.y, w.w, w.h);
+        ctx.strokeRect(w.x + 1, w.y + 1, w.w - 2, w.h - 2);
+      }
+      ctx.restore();
+
+      // Particles
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Bullets & neon trails
+      for (const b of bullets) {
+        for (let i = b.trail.length - 1; i >= 0; i--) {
+          const t = b.trail[i];
+          const ratio = 1 - i / b.trail.length;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, b.r * ratio, 0, Math.PI * 2);
+          ctx.fillStyle = b.color;
+          ctx.globalAlpha = ratio * 0.45;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Tanks
+      for (const tank of tanks) {
+        if (!tank.alive) continue;
+        drawTank(tank);
+      }
+
+      ctx.restore();
+    }
+
+    function drawTank(tank) {
+      ctx.save();
+      ctx.translate(tank.x, tank.y);
+      ctx.rotate(tank.angle);
+
+      // Glow aura
+      ctx.shadowColor = tank.color;
+      ctx.shadowBlur = 18;
+
+      // Treads
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = tank.color;
+      ctx.lineWidth = 2;
+      ctx.fillRect(-18, -19, 36, 9);
+      ctx.strokeRect(-18, -19, 36, 9);
+      ctx.fillRect(-18, 10, 36, 9);
+      ctx.strokeRect(-18, 10, 36, 9);
+
+      // Main chassis
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(-15, -13, 30, 26);
+      ctx.strokeRect(-15, -13, 30, 26);
+
+      // Turret barrel
+      ctx.fillStyle = tank.color;
+      ctx.fillRect(0, -4, 29, 8);
+
+      // Turret cupola
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = tank.color;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function loop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min(0.04, (timestamp - lastTime) / 1000);
+      lastTime = timestamp;
+
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      updateHUD();
+      requestAnimationFrame(loop);
+    };
+  </script>
 </body>
 </html>
