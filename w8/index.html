@@ -1,1088 +1,141 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đấu Trường Sumo 3 Người - Bumper Arena</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Chakra Petch for modern arcade feel -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dark: #090b14;
-      --panel-bg: rgba(15, 20, 36, 0.85);
-      --p1-color: #ff2e63;
-      --p2-color: #00d2ff;
-      --p3-color: #00ff87;
-    }
-
-    * {
-      box-sizing: border-box;
-      user-select: none;
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-dark);
-      background-image:
-        radial-gradient(circle at 20% 20%, rgba(255, 46, 99, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 80% 20%, rgba(0, 210, 255, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(0, 255, 135, 0.07) 0%, transparent 45%);
-      color: #f8fafc;
-      font-family: 'Inter', sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    .font-arcade {
-      font-family: 'Chakra Petch', sans-serif;
-    }
-
-    /* Glass panel styling */
-    .arena-panel {
-      background: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-
-    /* Neon Button Styles */
-    .btn-arcade {
-      position: relative;
-      transition: all 0.18s cubic-bezier(0.25, 0.8, 0.25, 1);
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), 0 8px 20px rgba(0, 0, 0, 0.35);
-    }
-    .btn-arcade:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.1);
-    }
-    .btn-arcade:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
-    }
-
-    /* Keycap styling */
-    .keycap {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 26px;
-      height: 26px;
-      padding: 0 6px;
-      border-radius: 6px;
-      background: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 2px 0 #0f172a;
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    /* Canvas Wrapper */
-    #canvasWrapper {
-      position: relative;
-      width: 100%;
-      max-width: 680px;
-      aspect-ratio: 1 / 1;
-      max-height: 68vh;
-      margin: 0 auto;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border-radius: 24px;
-      background: radial-gradient(circle at center, #111827 0%, #060811 100%);
-      border: 2px solid rgba(148, 163, 184, 0.22);
-      box-shadow: 0 0 50px rgba(0, 0, 0, 0.7), inset 0 0 40px rgba(0, 0, 0, 0.6);
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { transform: scale(1); opacity: 0.9; }
-      50% { transform: scale(1.04); opacity: 1; }
-    }
-    .winner-glow {
-      animation: pulseGlow 1.5s infinite ease-in-out;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>餐廳大亨</title>
+<style>
+body{margin:0;background:#fff3df;font-family:Arial,"Microsoft JhengHei";color:#493326;text-align:center}
+header{background:#a95632;color:white;padding:20px}
+main{max-width:850px;margin:auto;padding:15px}
+.panel{background:white;padding:18px;margin:15px 0;border-radius:18px;box-shadow:0 3px 10px #0001}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#fff0d5;padding:15px;border-radius:12px}
+button{background:#bd683d;color:white;border:0;border-radius:10px;padding:12px;margin:5px;cursor:pointer;font-size:15px}
+button:disabled{background:#aaa}
+.big{font-size:60px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.food{background:#fff5e8;padding:12px;border-radius:12px}
+#message{color:#b34c24;font-weight:bold}
+</style>
 </head>
-<body class="flex flex-col items-center justify-between px-3 py-3 md:py-4">
-
-  <!-- HEADER & SCOREBOARD -->
-  <header class="w-full max-w-5xl flex flex-col gap-3 mb-2">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-cyan-400 to-emerald-400 flex items-center justify-center shadow-lg">
-          <span class="text-xl">🥋</span>
-        </div>
-        <div>
-          <h1 class="font-arcade text-xl md:text-2xl font-bold tracking-wider uppercase text-white leading-none">
-            Đấu Trường <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-cyan-300 to-emerald-300">Sumo 3 Người</span>
-          </h1>
-          <p class="text-xs text-slate-400 mt-0.5">Chạm 5 điểm để vô địch • Đấu trường thu hẹp dần!</p>
-        </div>
-      </div>
-
-      <!-- Sound Toggle & Match Target Badge -->
-      <div class="flex items-center gap-2">
-        <div class="arena-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-          <span>🏆 Mục tiêu:</span>
-          <span class="text-amber-400 font-bold font-arcade text-sm">5 ĐIỂM</span>
-        </div>
-        <button
-          id="soundToggleBtn"
-          type="button"
-          class="btn-arcade arena-panel px-3 py-1.5 rounded-xl text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
-          title="Bật/Tắt âm thanh"
-        >
-          <span id="soundIcon">🔊</span>
-          <span id="soundLabel">Âm thanh: BẬT</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- SCOREBOARD FOR 3 PLAYERS -->
-    <div class="grid grid-cols-3 gap-2 md:gap-4">
-      <!-- P1 Card -->
-      <div id="cardP1" class="arena-panel rounded-2xl p-2.5 md:p-3 border-l-4 border-[#ff2e63] flex items-center justify-between transition-all">
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded-full bg-[#ff2e63] shadow-[0_0_8px_#ff2e63]"></span>
-            <span class="font-bold text-xs md:text-sm text-white truncate">Người chơi 1</span>
-          </div>
-          <div class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Phím: W A S D • Shift (Lướt)</div>
-        </div>
-        <div class="text-right pl-2">
-          <div id="scoreP1" class="font-arcade text-2xl md:text-3xl font-bold text-[#ff2e63] leading-none">0</div>
-          <div class="text-[10px] uppercase text-slate-400 font-semibold">Điểm</div>
-        </div>
-      </div>
-
-      <!-- P2 Card -->
-      <div id="cardP2" class="arena-panel rounded-2xl p-2.5 md:p-3 border-l-4 border-[#00d2ff] flex items-center justify-between transition-all">
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded-full bg-[#00d2ff] shadow-[0_0_8px_#00d2ff]"></span>
-            <span class="font-bold text-xs md:text-sm text-white truncate">Người chơi 2</span>
-          </div>
-          <div class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Mũi tên • / (Lướt)</div>
-        </div>
-        <div class="text-right pl-2">
-          <div id="scoreP2" class="font-arcade text-2xl md:text-3xl font-bold text-[#00d2ff] leading-none">0</div>
-          <div class="text-[10px] uppercase text-slate-400 font-semibold">Điểm</div>
-        </div>
-      </div>
-
-      <!-- P3 Card -->
-      <div id="cardP3" class="arena-panel rounded-2xl p-2.5 md:p-3 border-l-4 border-[#00ff87] flex items-center justify-between transition-all">
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded-full bg-[#00ff87] shadow-[0_0_8px_#00ff87]"></span>
-            <span class="font-bold text-xs md:text-sm text-white truncate">Người chơi 3</span>
-          </div>
-          <div class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Phím: I J K L • Space (Lướt)</div>
-        </div>
-        <div class="text-right pl-2">
-          <div id="scoreP3" class="font-arcade text-2xl md:text-3xl font-bold text-[#00ff87] leading-none">0</div>
-          <div class="text-[10px] uppercase text-slate-400 font-semibold">Điểm</div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- MAIN ARENA & OVERLAY -->
-  <main class="w-full max-w-5xl flex-1 flex flex-col items-center justify-center my-1">
-    <div id="canvasWrapper">
-      <canvas id="gameCanvas"></canvas>
-
-      <!-- Round Info HUD inside top of canvas -->
-      <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-        <div id="roundBadge" class="bg-slate-900/80 border border-slate-700 px-3 py-1 rounded-full text-xs font-arcade font-bold text-slate-200">
-          VÒNG 1
-        </div>
-        <div id="arenaTimerBadge" class="bg-slate-900/80 border border-amber-500/40 px-3 py-1 rounded-full text-xs font-arcade font-bold text-amber-300">
-          Bán kính: 100%
-        </div>
-      </div>
-
-      <!-- Status / Start / Pause / Victory Overlay -->
-      <div
-        id="overlay"
-        class="absolute inset-0 rounded-[24px] bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6 transition-opacity duration-200"
-      >
-        <div id="overlayEmoji" class="text-5xl md:text-6xl mb-3 winner-glow">🥊</div>
-        <h2 id="overlayTitle" class="font-arcade text-2xl md:text-4xl font-bold text-white uppercase tracking-wide mb-2">
-          Sẵn Sàng Quyết Đấu!
-        </h2>
-        <p id="overlayDesc" class="text-sm md:text-base text-slate-300 max-w-md mb-6 leading-relaxed">
-          Đẩy 2 đối thủ rơi khỏi vòng đấu trường để ghi điểm. Đấu trường sẽ thu hẹp dần theo thời gian — hãy tận dụng cú húc <span class="text-amber-300 font-bold">Lướt (Dash)</span> thật chuẩn xác!
-        </p>
-
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <button
-            id="overlayActionBtn"
-            type="button"
-            class="btn-arcade px-8 py-3 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 text-white font-arcade font-bold text-lg tracking-wider uppercase cursor-pointer"
-          >
-            Bắt đầu chơi
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ACTION BUTTONS BELOW CANVAS -->
-    <div class="flex flex-wrap items-center justify-center gap-3 mt-3">
-      <button
-        id="startBtn"
-        type="button"
-        class="btn-arcade px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold text-sm uppercase tracking-wide cursor-pointer flex items-center gap-1.5"
-      >
-        <span>▶</span>
-        <span>Bắt đầu chơi</span>
-      </button>
-
-      <button
-        id="pauseBtn"
-        type="button"
-        class="btn-arcade px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm uppercase tracking-wide cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
-        disabled
-      >
-        <span id="pauseIcon">⏸</span>
-        <span id="pauseLabel">Tạm dừng</span>
-      </button>
-
-      <button
-        id="resetBtn"
-        type="button"
-        class="btn-arcade px-5 py-2.5 rounded-xl bg-slate-700 text-white font-bold text-sm uppercase tracking-wide cursor-pointer flex items-center gap-1.5"
-      >
-        <span>🔄</span>
-        <span>Chơi lại</span>
-      </button>
-    </div>
-  </main>
-
-  <!-- CONTROLS GUIDE FOOTER -->
-  <footer class="w-full max-w-5xl mt-3">
-    <div class="arena-panel rounded-2xl p-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-      <!-- Guide P1 -->
-      <div class="flex items-center justify-between md:justify-start gap-3 px-2">
-        <div class="w-7 h-7 rounded-full bg-[#ff2e63] shrink-0 shadow-[0_0_10px_#ff2e63] flex items-center justify-center font-black text-slate-950">1</div>
-        <div>
-          <div class="font-bold text-[#ff2e63]">Người chơi 1 (Đỏ)</div>
-          <div class="flex items-center gap-1 mt-1">
-            <span class="keycap">W</span>
-            <span class="keycap">A</span>
-            <span class="keycap">S</span>
-            <span class="keycap">D</span>
-            <span class="text-slate-400 mx-1">+</span>
-            <span class="keycap">L-Shift</span>
-            <span class="text-[10px] text-slate-400">Lướt</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Guide P2 -->
-      <div class="flex items-center justify-between md:justify-start gap-3 px-2 border-t md:border-t-0 md:border-l border-slate-700/60 pt-2 md:pt-0">
-        <div class="w-7 h-7 rounded-full bg-[#00d2ff] shrink-0 shadow-[0_0_10px_#00d2ff] flex items-center justify-center font-black text-slate-950">2</div>
-        <div>
-          <div class="font-bold text-[#00d2ff]">Người chơi 2 (Xanh dương)</div>
-          <div class="flex items-center gap-1 mt-1">
-            <span class="keycap">↑</span>
-            <span class="keycap">←</span>
-            <span class="keycap">↓</span>
-            <span class="keycap">→</span>
-            <span class="text-slate-400 mx-1">+</span>
-            <span class="keycap">/</span>
-            <span class="text-[10px] text-slate-400">Lướt</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Guide P3 -->
-      <div class="flex items-center justify-between md:justify-start gap-3 px-2 border-t md:border-t-0 md:border-l border-slate-700/60 pt-2 md:pt-0">
-        <div class="w-7 h-7 rounded-full bg-[#00ff87] shrink-0 shadow-[0_0_10px_#00ff87] flex items-center justify-center font-black text-slate-950">3</div>
-        <div>
-          <div class="font-bold text-[#00ff87]">Người chơi 3 (Xanh lá)</div>
-          <div class="flex items-center gap-1 mt-1">
-            <span class="keycap">I</span>
-            <span class="keycap">J</span>
-            <span class="keycap">K</span>
-            <span class="keycap">L</span>
-            <span class="text-slate-400 mx-1">+</span>
-            <span class="keycap">Space</span>
-            <span class="text-[10px] text-slate-400">Lướt</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    /**
-     * =========================================================
-     *  TRÒ CHƠI: ĐẤU TRƯỜNG SUMO 3 NGƯỜI (3-PLAYER BUMPER ARENA)
-     *  Kiến trúc: HTML5 Canvas + Vật lý 2D + Web Audio API
-     * =========================================================
-     */
-
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const canvasWrapper = document.getElementById('canvasWrapper');
-
-    // UI Elements
-    const overlay = document.getElementById('overlay');
-    const overlayEmoji = document.getElementById('overlayEmoji');
-    const overlayTitle = document.getElementById('overlayTitle');
-    const overlayDesc = document.getElementById('overlayDesc');
-    const overlayActionBtn = document.getElementById('overlayActionBtn');
-
-    const startBtn = document.getElementById('startBtn');
-    const pauseBtn = document.getElementById('pauseBtn');
-    const pauseIcon = document.getElementById('pauseIcon');
-    const pauseLabel = document.getElementById('pauseLabel');
-    const resetBtn = document.getElementById('resetBtn');
-
-    const soundToggleBtn = document.getElementById('soundToggleBtn');
-    const soundIcon = document.getElementById('soundIcon');
-    const soundLabel = document.getElementById('soundLabel');
-
-    const roundBadge = document.getElementById('roundBadge');
-    const arenaTimerBadge = document.getElementById('arenaTimerBadge');
-
-    const scoreEls = [
-      document.getElementById('scoreP1'),
-      document.getElementById('scoreP2'),
-      document.getElementById('scoreP3')
-    ];
-
-    // Game Constants
-    const TARGET_SCORE = 5;
-    const BASE_ARENA_RADIUS = 265;
-    const MIN_ARENA_RADIUS = 95;
-    const SHRINK_RATE = 7.2; // pixels per second
-    const PLAYER_RADIUS = 24;
-
-    // Logical canvas coordinate space (scaled cleanly for DPR & responsive size)
-    const LOGICAL_SIZE = 620;
-    const CENTER = LOGICAL_SIZE / 2;
-
-    // Game State
-    let gameState = 'MENU'; // 'MENU' | 'PLAYING' | 'PAUSED' | 'ROUND_OVER' | 'GAME_OVER'
-    let roundNumber = 1;
-    let arenaRadius = BASE_ARENA_RADIUS;
-    let screenShake = 0;
-    let roundEndTimer = 0;
-    let lastTime = 0;
-    let soundEnabled = true;
-
-    // Track pressed keys
-    const keys = new Set();
-
-    // Particle effects for collisions & ring outs
-    let particles = [];
-
-    // Web Audio API Context (Lazy initialized on first user gesture)
-    let audioCtx = null;
-
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
-
-    function playSound(type) {
-      if (!soundEnabled || !audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === 'bump') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(190, now);
-          osc.frequency.exponentialRampToValueAtTime(75, now + 0.12);
-          gain.gain.setValueAtTime(0.28, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-          osc.start(now);
-          osc.stop(now + 0.14);
-        } else if (type === 'dash') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.exponentialRampToValueAtTime(520, now + 0.11);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-          osc.start(now);
-          osc.stop(now + 0.13);
-        } else if (type === 'out') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(340, now);
-          osc.frequency.exponentialRampToValueAtTime(60, now + 0.35);
-          gain.gain.setValueAtTime(0.25, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-          osc.start(now);
-          osc.stop(now + 0.37);
-        } else if (type === 'win') {
-          const notes = [523.25, 659.25, 783.99, 1046.5];
-          notes.forEach((freq, i) => {
-            const nOsc = audioCtx.createOscillator();
-            const nGain = audioCtx.createGain();
-            nOsc.type = 'triangle';
-            nOsc.frequency.setValueAtTime(freq, now + i * 0.09);
-            nGain.gain.setValueAtTime(0.18, now + i * 0.09);
-            nGain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
-            nOsc.connect(nGain);
-            nGain.connect(audioCtx.destination);
-            nOsc.start(now + i * 0.09);
-            nOsc.stop(now + i * 0.09 + 0.26);
-          });
-        }
-      } catch (e) {
-        // Silently ignore audio errors
-      }
-    }
-
-    // Player definitions
-    const players = [
-      {
-        id: 0,
-        name: 'Người chơi 1',
-        color: '#ff2e63',
-        glow: 'rgba(255, 46, 99, 0.6)',
-        controls: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', dash: 'ShiftLeft' },
-        score: 0,
-        x: 0, y: 0, vx: 0, vy: 0,
-        alive: true,
-        facingAngle: 0,
-        dashCooldown: 0,
-        dashTimer: 0,
-        hurtTimer: 0,
-        fallScale: 1
-      },
-      {
-        id: 1,
-        name: 'Người chơi 2',
-        color: '#00d2ff',
-        glow: 'rgba(0, 210, 255, 0.6)',
-        controls: { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', dash: 'Slash' },
-        score: 0,
-        x: 0, y: 0, vx: 0, vy: 0,
-        alive: true,
-        facingAngle: 0,
-        dashCooldown: 0,
-        dashTimer: 0,
-        hurtTimer: 0,
-        fallScale: 1
-      },
-      {
-        id: 2,
-        name: 'Người chơi 3',
-        color: '#00ff87',
-        glow: 'rgba(0, 255, 135, 0.6)',
-        controls: { up: 'KeyI', down: 'KeyK', left: 'KeyJ', right: 'KeyL', dash: 'Space' },
-        score: 0,
-        x: 0, y: 0, vx: 0, vy: 0,
-        alive: true,
-        facingAngle: 0,
-        dashCooldown: 0,
-        dashTimer: 0,
-        hurtTimer: 0,
-        fallScale: 1
-      }
-    ];
-
-    /**
-     * Resize canvas cleanly with devicePixelRatio
-     */
-    function resizeCanvas() {
-      const rect = canvasWrapper.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-    }
-
-    window.addEventListener('resize', resizeCanvas);
-
-    /**
-     * Position players evenly in an equilateral triangle inside the arena
-     */
-    function resetPositions() {
-      arenaRadius = BASE_ARENA_RADIUS;
-      particles = [];
-      const spawnDist = 115;
-
-      players.forEach((p, idx) => {
-        const angle = -Math.PI / 2 + idx * ((Math.PI * 2) / 3);
-        p.x = CENTER + Math.cos(angle) * spawnDist;
-        p.y = CENTER + Math.sin(angle) * spawnDist;
-        p.vx = 0;
-        p.vy = 0;
-        p.alive = true;
-        p.facingAngle = angle + Math.PI; // face inward
-        p.dashCooldown = 0;
-        p.dashTimer = 0;
-        p.hurtTimer = 0;
-        p.fallScale = 1;
-      });
-
-      roundBadge.textContent = `VÒNG ${roundNumber}`;
-      updateArenaBadge();
-    }
-
-    function updateScoreUI() {
-      players.forEach((p, idx) => {
-        scoreEls[idx].textContent = String(p.score);
-      });
-    }
-
-    function updateArenaBadge() {
-      const pct = Math.max(0, Math.round(((arenaRadius - MIN_ARENA_RADIUS) / (BASE_ARENA_RADIUS - MIN_ARENA_RADIUS)) * 100));
-      arenaTimerBadge.textContent = `Đấu trường: ${pct}%`;
-    }
-
-    function spawnParticles(x, y, color, count = 12, speed = 180) {
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = (0.3 + Math.random() * 0.7) * speed;
-        particles.push({
-          x,
-          y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          life: 0.35 + Math.random() * 0.25,
-          maxLife: 0.6,
-          size: 3 + Math.random() * 4,
-          color
-        });
-      }
-    }
-
-    /**
-     * State control functions
-     */
-    function startMatch() {
-      initAudio();
-      roundNumber = 1;
-      players.forEach(p => { p.score = 0; });
-      updateScoreUI();
-      resetPositions();
-      gameState = 'PLAYING';
-      overlay.classList.add('hidden');
-      pauseBtn.disabled = false;
-      pauseIcon.textContent = '⏸';
-      pauseLabel.textContent = 'Tạm dừng';
-      lastTime = performance.now();
-    }
-
-    function startNextRound() {
-      roundNumber++;
-      resetPositions();
-      gameState = 'PLAYING';
-      overlay.classList.add('hidden');
-      pauseBtn.disabled = false;
-      lastTime = performance.now();
-    }
-
-    function togglePause() {
-      if (gameState === 'PLAYING') {
-        gameState = 'PAUSED';
-        pauseIcon.textContent = '▶';
-        pauseLabel.textContent = 'Tiếp tục';
-        showOverlay('⏸️', 'TẠM DỪNG', 'Nhấn "Tiếp tục" để quay lại trận đấu.', 'Tiếp tục');
-      } else if (gameState === 'PAUSED') {
-        gameState = 'PLAYING';
-        pauseIcon.textContent = '⏸';
-        pauseLabel.textContent = 'Tạm dừng';
-        overlay.classList.add('hidden');
-        lastTime = performance.now();
-      }
-    }
-
-    function showOverlay(emoji, title, desc, btnText) {
-      overlayEmoji.textContent = emoji;
-      overlayTitle.textContent = title;
-      overlayDesc.innerHTML = desc;
-      overlayActionBtn.textContent = btnText;
-      overlay.classList.remove('hidden');
-    }
-
-    // Button Event Listeners
-    overlayActionBtn.addEventListener('click', () => {
-      if (gameState === 'MENU' || gameState === 'GAME_OVER') {
-        startMatch();
-      } else if (gameState === 'PAUSED') {
-        togglePause();
-      } else if (gameState === 'ROUND_OVER') {
-        startNextRound();
-      }
-    });
-
-    startBtn.addEventListener('click', () => {
-      if (gameState === 'PAUSED') {
-        togglePause();
-      } else {
-        startMatch();
-      }
-    });
-
-    pauseBtn.addEventListener('click', togglePause);
-    resetBtn.addEventListener('click', startMatch);
-
-    soundToggleBtn.addEventListener('click', () => {
-      initAudio();
-      soundEnabled = !soundEnabled;
-      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
-      soundLabel.textContent = soundEnabled ? 'Âm thanh: BẬT' : 'Âm thanh: TẮT';
-    });
-
-    // Keyboard Event Listeners
-    window.addEventListener('keydown', (e) => {
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
-        e.preventDefault();
-      }
-      initAudio();
-      keys.add(e.code);
-
-      if (e.code === 'KeyP' || e.code === 'Escape') {
-        if (gameState === 'PLAYING' || gameState === 'PAUSED') {
-          togglePause();
-        }
-      }
-    });
-
-    window.addEventListener('keyup', (e) => {
-      keys.delete(e.code);
-    });
-
-    /**
-     * Physics & Game Logic Update
-     */
-    function update(dt) {
-      if (screenShake > 0) {
-        screenShake = Math.max(0, screenShake - dt * 28);
-      }
-
-      // Update particles always for smooth visual finish
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.vx *= 0.94;
-        pt.vy *= 0.94;
-        pt.life -= dt;
-        if (pt.life <= 0) particles.splice(i, 1);
-      }
-
-      if (gameState === 'ROUND_OVER') {
-        roundEndTimer -= dt;
-        if (roundEndTimer <= 0) {
-          startNextRound();
-        }
-        return;
-      }
-
-      if (gameState !== 'PLAYING') return;
-
-      // Shrink the arena gradually
-      if (arenaRadius > MIN_ARENA_RADIUS) {
-        arenaRadius = Math.max(MIN_ARENA_RADIUS, arenaRadius - SHRINK_RATE * dt);
-        updateArenaBadge();
-      }
-
-      const ACCEL = 980;
-      const FRICTION = 0.915;
-      const DASH_SPEED = 560;
-      const DASH_COOLDOWN = 1.65;
-
-      // Move each player
-      players.forEach(p => {
-        if (!p.alive) {
-          p.fallScale = Math.max(0, p.fallScale - dt * 2.2);
-          return;
-        }
-
-        if (p.dashCooldown > 0) p.dashCooldown = Math.max(0, p.dashCooldown - dt);
-        if (p.dashTimer > 0) p.dashTimer = Math.max(0, p.dashTimer - dt);
-        if (p.hurtTimer > 0) p.hurtTimer = Math.max(0, p.hurtTimer - dt);
-
-        let ix = 0;
-        let iy = 0;
-        if (keys.has(p.controls.left)) ix -= 1;
-        if (keys.has(p.controls.right)) ix += 1;
-        if (keys.has(p.controls.up)) iy -= 1;
-        if (keys.has(p.controls.down)) iy += 1;
-
-        if (ix !== 0 || iy !== 0) {
-          const len = Math.hypot(ix, iy);
-          ix /= len;
-          iy /= len;
-          p.vx += ix * ACCEL * dt;
-          p.vy += iy * ACCEL * dt;
-          p.facingAngle = Math.atan2(iy, ix);
-        }
-
-        // Dash boost
-        if (keys.has(p.controls.dash) && p.dashCooldown <= 0) {
-          const dashAngle = (ix !== 0 || iy !== 0) ? Math.atan2(iy, ix) : p.facingAngle;
-          p.vx = Math.cos(dashAngle) * DASH_SPEED;
-          p.vy = Math.sin(dashAngle) * DASH_SPEED;
-          p.dashCooldown = DASH_COOLDOWN;
-          p.dashTimer = 0.22;
-          playSound('dash');
-          spawnParticles(p.x, p.y, p.color, 10, 140);
-        }
-
-        // Integrate velocity
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-
-        // Apply friction
-        const frameFriction = Math.pow(FRICTION, dt * 60);
-        p.vx *= frameFriction;
-        p.vy *= frameFriction;
-      });
-
-      // Elastic circle-circle collision with knockback
-      for (let i = 0; i < players.length; i++) {
-        for (let j = i + 1; j < players.length; j++) {
-          const a = players[i];
-          const b = players[j];
-          if (!a.alive || !b.alive) continue;
-
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const dist = Math.hypot(dx, dy);
-          const minDist = PLAYER_RADIUS * 2;
-
-          if (dist > 0 && dist < minDist) {
-            const nx = dx / dist;
-            const ny = dy / dist;
-
-            // Separate overlapping players
-            const overlap = (minDist - dist) * 0.5 + 0.5;
-            a.x -= nx * overlap;
-            a.y -= ny * overlap;
-            b.x += nx * overlap;
-            b.y += ny * overlap;
-
-            // Relative velocity along collision normal
-            const rvx = b.vx - a.vx;
-            const rvy = b.vy - a.vy;
-            const velAlongNormal = rvx * nx + rvy * ny;
-
-            if (velAlongNormal < 0) {
-              const restitution = 1.18;
-              const impulse = -(1 + restitution) * velAlongNormal * 0.5;
-
-              const aBoost = a.dashTimer > 0 ? 1.55 : 1;
-              const bBoost = b.dashTimer > 0 ? 1.55 : 1;
-
-              a.vx -= impulse * nx * bBoost;
-              a.vy -= impulse * ny * bBoost;
-              b.vx += impulse * nx * aBoost;
-              b.vy += impulse * ny * aBoost;
-
-              // Extra juicy knockback impulse
-              const minKnock = 135;
-              a.vx -= nx * minKnock * (b.dashTimer > 0 ? 1.8 : 0.7);
-              a.vy -= ny * minKnock * (b.dashTimer > 0 ? 1.8 : 0.7);
-              b.vx += nx * minKnock * (a.dashTimer > 0 ? 1.8 : 0.7);
-              b.vy += ny * minKnock * (a.dashTimer > 0 ? 1.8 : 0.7);
-
-              a.hurtTimer = 0.22;
-              b.hurtTimer = 0.22;
-              screenShake = Math.min(12, screenShake + 6);
-              playSound('bump');
-
-              const midX = (a.x + b.x) / 2;
-              const midY = (a.y + b.y) / 2;
-              spawnParticles(midX, midY, '#ffffff', 12, 220);
-            }
-          }
-        }
-      }
-
-      // Check Ring-Outs
-      players.forEach(p => {
-        if (!p.alive) return;
-        const distFromCenter = Math.hypot(p.x - CENTER, p.y - CENTER);
-        if (distFromCenter > arenaRadius + PLAYER_RADIUS * 0.45) {
-          p.alive = false;
-          screenShake = 10;
-          playSound('out');
-          spawnParticles(p.x, p.y, p.color, 26, 280);
-        }
-      });
-
-      // Check if round ended (1 or 0 players left)
-      const alivePlayers = players.filter(p => p.alive);
-      if (alivePlayers.length <= 1) {
-        pauseBtn.disabled = true;
-        if (alivePlayers.length === 1) {
-          const winner = alivePlayers[0];
-          winner.score += 1;
-          updateScoreUI();
-          playSound('win');
-
-          if (winner.score >= TARGET_SCORE) {
-            gameState = 'GAME_OVER';
-            showOverlay(
-              '🏆',
-              `${winner.name} VÔ ĐỊCH!`,
-              `Xin chúc mừng <span style="color:${winner.color}; font-weight:800;">${winner.name}</span> đã đạt <strong>${TARGET_SCORE} điểm</strong> và làm chủ Đấu Trường Sumo!`,
-              'Chơi lại từ đầu'
-            );
-          } else {
-            gameState = 'ROUND_OVER';
-            roundEndTimer = 2.0;
-            showOverlay(
-              '🎉',
-              `${winner.name} thắng vòng ${roundNumber}!`,
-              `+<strong style="color:${winner.color};">1 điểm</strong> cho ${winner.name}. Vòng tiếp theo sẽ tự động bắt đầu...`,
-              'Vòng tiếp theo ngay'
-            );
-          }
-        } else {
-          // Tie (all fell at once)
-          gameState = 'ROUND_OVER';
-          roundEndTimer = 1.8;
-          showOverlay(
-            '🤝',
-            'HÒA NHAU!',
-            'Cả hai đều rơi cùng lúc! Không ai được cộng điểm. Vòng mới sắp bắt đầu...',
-            'Vòng tiếp theo ngay'
-          );
-        }
-      }
-    }
-
-    /**
-     * Draw Arena & Players
-     */
-    function render() {
-      const scaleX = canvas.width / LOGICAL_SIZE;
-      const scaleY = canvas.height / LOGICAL_SIZE;
-
-      ctx.save();
-      ctx.scale(scaleX, scaleY);
-
-      // Clear background
-      ctx.fillStyle = '#060811';
-      ctx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
-
-      // Apply screen shake
-      if (screenShake > 0) {
-        const sx = (Math.random() - 0.5) * screenShake;
-        const sy = (Math.random() - 0.5) * screenShake;
-        ctx.translate(sx, sy);
-      }
-
-      // Draw subtle space grid behind arena
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
-      ctx.lineWidth = 1;
-      for (let g = 0; g <= LOGICAL_SIZE; g += 40) {
-        ctx.beginPath();
-        ctx.moveTo(g, 0);
-        ctx.lineTo(g, LOGICAL_SIZE);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, g);
-        ctx.lineTo(LOGICAL_SIZE, g);
-        ctx.stroke();
-      }
-
-      // Outer danger ring preview (original size)
-      ctx.beginPath();
-      ctx.arc(CENTER, CENTER, BASE_ARENA_RADIUS, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.16)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 8]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Active Arena Floor
-      const grad = ctx.createRadialGradient(CENTER, CENTER, 20, CENTER, CENTER, arenaRadius);
-      grad.addColorStop(0, '#1e293b');
-      grad.addColorStop(0.75, '#0f172a');
-      grad.addColorStop(1, '#1e1b4b');
-
-      ctx.beginPath();
-      ctx.arc(CENTER, CENTER, arenaRadius, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      // Arena Neon Ring Border
-      const isDanger = arenaRadius < 150;
-      ctx.lineWidth = 7;
-      ctx.strokeStyle = isDanger ? '#f43f5e' : '#38bdf8';
-      ctx.shadowColor = isDanger ? '#f43f5e' : '#38bdf8';
-      ctx.shadowBlur = isDanger ? 22 : 14;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      // Sumo center circle symbol
-      ctx.beginPath();
-      ctx.arc(CENTER, CENTER, Math.min(58, arenaRadius * 0.45), 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(248, 250, 252, 0.12)';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(CENTER - 22, CENTER);
-      ctx.lineTo(CENTER + 22, CENTER);
-      ctx.moveTo(CENTER, CENTER - 22);
-      ctx.lineTo(CENTER, CENTER + 22);
-      ctx.strokeStyle = 'rgba(248, 250, 252, 0.08)';
-      ctx.stroke();
-
-      // Draw particles
-      particles.forEach(pt => {
-        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-        ctx.fillStyle = pt.color;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.globalAlpha = 1;
-
-      // Draw players
-      players.forEach(p => {
-        if (!p.alive && p.fallScale <= 0.02) return;
-
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        if (!p.alive) {
-          ctx.scale(p.fallScale, p.fallScale);
-          ctx.globalAlpha = p.fallScale;
-        }
-
-        // Dash cooldown ring around player
-        if (p.alive && p.dashCooldown > 0) {
-          const pct = 1 - p.dashCooldown / 1.65;
-          ctx.beginPath();
-          ctx.arc(0, 0, PLAYER_RADIUS + 6, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2);
-          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-        } else if (p.alive) {
-          // Subtle ready glow
-          ctx.beginPath();
-          ctx.arc(0, 0, PLAYER_RADIUS + 5, 0, Math.PI * 2);
-          ctx.strokeStyle = p.color;
-          ctx.globalAlpha = 0.28;
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        }
-
-        // Player Body
-        ctx.beginPath();
-        ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.shadowColor = p.glow;
-        ctx.shadowBlur = p.dashTimer > 0 ? 24 : 12;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        // Outer crisp border
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-
-        // Rotate face toward movement direction
-        ctx.rotate(p.facingAngle);
-
-        // Eyes & Expression
-        ctx.fillStyle = '#0f172a';
-        if (p.hurtTimer > 0) {
-          // Surprised / bump expression (X eyes)
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2.5;
-          [-7, 7].forEach(ey => {
-            ctx.beginPath();
-            ctx.moveTo(6, ey - 3);
-            ctx.lineTo(12, ey + 3);
-            ctx.moveTo(12, ey - 3);
-            ctx.lineTo(6, ey + 3);
-            ctx.stroke();
-          });
-        } else {
-          // Normal / determined eyes
-          ctx.beginPath();
-          ctx.arc(9, -7, 3.6, 0, Math.PI * 2);
-          ctx.arc(9, 7, 3.6, 0, Math.PI * 2);
-          ctx.fill();
-
-          // White eye shine
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(10, -8, 1.3, 0, Math.PI * 2);
-          ctx.arc(10, 6, 1.3, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Determined mouth
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          if (p.dashTimer > 0) {
-            ctx.arc(15, 0, 3.5, 0, Math.PI * 2);
-          } else {
-            ctx.moveTo(15, -4);
-            ctx.lineTo(16, 0);
-            ctx.lineTo(15, 4);
-          }
-          ctx.stroke();
-        }
-
-        ctx.restore();
-
-        // Player number tag above head
-        if (p.alive) {
-          ctx.font = 'bold 11px "Chakra Petch", sans-serif';
-          ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.fillText(`P${p.id + 1}`, p.x, p.y - PLAYER_RADIUS - 10);
-        }
-      });
-
-      ctx.restore();
-    }
-
-    /**
-     * Main Animation Loop
-     */
-    function gameLoop(timestamp) {
-      if (!lastTime) lastTime = timestamp;
-      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
-      lastTime = timestamp;
-
-      update(dt);
-      render();
-
-      requestAnimationFrame(gameLoop);
-    }
-
-    // Initialize on load
-    window.onload = function () {
-      resizeCanvas();
-      resetPositions();
-      updateScoreUI();
-      requestAnimationFrame(gameLoop);
-    };
-  </script>
+<body>
+<header>
+<h1>🍜 餐廳大亨</h1>
+<p>從小吃店開始，打造美食帝國！</p>
+</header>
+<main>
+<div class="panel">
+<h2>📊 我的餐廳</h2>
+<div class="stats">
+<div class="stat">💰 金錢<h2 id="money">1000</h2></div>
+<div class="stat">⭐ 評價<h2 id="star">1.0</h2></div>
+<div class="stat">👥 顧客<h2 id="customers">0</h2></div>
+</div>
+<h3>🏪 餐廳等級：<span id="level">1</span></h3>
+<div class="big" id="restaurant">🏠</div>
+<p id="message">歡迎開店！準備迎接第一位客人！</p>
+<button onclick="openShop()">🚪 開始營業</button>
+</div>
+
+<div class="panel">
+<h2>🧑‍🍳 顧客訂單</h2>
+<div id="customer">目前沒有客人</div>
+<div id="order">等待顧客進店...</div>
+<button onclick="serve()">🍳 製作餐點並送餐</button>
+</div>
+
+<div class="panel">
+<h2>🍜 餐廳菜單</h2>
+<div class="menu" id="foods"></div>
+</div>
+
+<div class="panel">
+<h2>⬆️ 餐廳升級</h2>
+<button onclick="upgrade()">🏪 擴大餐廳（500元）</button>
+<button onclick="hire()">👨‍🍳 僱用廚師（300元）</button>
+<button onclick="decorate()">✨ 裝潢餐廳（200元）</button>
+<p id="staff">員工：1人</p>
+</div>
+
+<div class="panel">
+<h2>📈 經營紀錄</h2>
+<p>完成訂單：<span id="done">0</span></p>
+<p>累計營業額：<span id="sales">0</span> 元</p>
+<p>每日營運成本：<span id="cost">0</span> 元</p>
+</div>
+</main>
+
+<script>
+let money=1000,star=1,customers=0,level=1;
+let done=0,sales=0,staff=1,decoration=0;
+let current=null,open=false;
+
+let dishes=[
+{name:"滷肉飯",price:60,emoji:"🍚"},
+{name:"雞腿飯",price:100,emoji:"🍗"},
+{name:"牛肉麵",price:120,emoji:"🍜"},
+{name:"珍珠奶茶",price:50,emoji:"🧋"},
+{name:"水餃",price:80,emoji:"🥟"},
+{name:"排骨飯",price:110,emoji:"🍱"}
+];
+
+function render(){
+document.getElementById('money').innerText=money;
+document.getElementById('star').innerText=star.toFixed(1);
+document.getElementById('customers').innerText=customers;
+document.getElementById('level').innerText=level;
+document.getElementById('done').innerText=done;
+document.getElementById('sales').innerText=sales;
+document.getElementById('staff').innerText='員工：'+staff+'人';
+document.getElementById('cost').innerText=staff*20;
+document.getElementById('restaurant').innerText=level>=5?'🏬':level>=3?'🏪':'🏠';
+document.getElementById('foods').innerHTML=dishes.map(d=>
+`<div class="food"><div style="font-size:35px">${d.emoji}</div>
+<b>${d.name}</b><p>${d.price} 元</p></div>`).join('');
+}
+function msg(t){document.getElementById('message').innerText=t}
+function openShop(){
+if(open)return msg('餐廳已經營業中！');
+open=true;
+current=dishes[Math.floor(Math.random()*dishes.length)];
+document.getElementById('customer').innerText='🧑‍🦰 有顧客進店了！';
+document.getElementById('order').innerText='顧客想吃：'+current.emoji+' '+current.name;
+msg('請趕快準備餐點！');
+}
+function serve(){
+if(!open||!current)return msg('目前沒有訂單！');
+let earning=current.price;
+let bonus=staff*5;
+money+=earning+bonus;
+sales+=earning;
+customers++;
+done++;
+star=Math.min(5,star+0.1);
+current=null;open=false;
+document.getElementById('customer').innerText='😋 顧客吃得很滿意！';
+document.getElementById('order').innerText='訂單完成！獲得 '+earning+' 元';
+msg('太棒了！成功完成訂單！');
+render();
+}
+function upgrade(){
+if(money<500)return msg('金錢不足！');
+money-=500;level++;star=Math.min(5,star+0.2);
+msg('🎉 餐廳升級成功！');
+render();
+}
+function hire(){
+if(money<300)return msg('金錢不足！');
+money-=300;staff++;msg('成功僱用一位廚師！');
+render();
+}
+function decorate(){
+if(money<200)return msg('金錢不足！');
+money-=200;decoration++;star=Math.min(5,star+0.3);
+msg('✨ 餐廳變得更漂亮了！');
+render();
+}
+render();
+</script>
 </body>
 </html>
